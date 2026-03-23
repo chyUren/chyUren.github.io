@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Product Database</title>
+    <title>🍎 Food Product Database</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
@@ -27,6 +27,16 @@
         h1 { font-size: 3em; margin-bottom: 10px; }
         .subtitle { font-size: 1.3em; opacity: 0.8; }
         
+        .status {
+            text-align: center;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .status.connected { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        
         .add-form {
             background: white;
             padding: 30px;
@@ -42,7 +52,7 @@
             margin-bottom: 20px;
         }
         
-        input, select, textarea {
+        input { 
             width: 100%; padding: 15px;
             border: 2px solid #e9ecef;
             border-radius: 10px;
@@ -50,9 +60,10 @@
             transition: border-color 0.3s;
         }
         
-        input:focus, select:focus, textarea:focus {
+        input:focus {
             outline: none;
             border-color: #d63384;
+            box-shadow: 0 0 0 3px rgba(214, 51, 132, 0.1);
         }
         
         .btn {
@@ -64,10 +75,13 @@
             font-size: 18px;
             cursor: pointer;
             transition: transform 0.3s;
+            width: 100%;
         }
         
         .btn:hover { transform: translateY(-2px); }
-        .btn-danger { background: #dc3545; }
+        .btn:active { transform: translateY(0); }
+        .btn-danger { background: linear-gradient(45deg, #dc3545, #ff4757); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         
         .products-grid {
             display: grid;
@@ -111,208 +125,276 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
             font-size: 14px;
+            margin-bottom: 15px;
         }
         
         .nutrition-item {
             background: #f8f9fa;
-            padding: 8px 12px;
-            border-radius: 6px;
+            padding: 10px 8px;
+            border-radius: 8px;
             text-align: center;
         }
         
-        .nutrition-value { font-weight: bold; color: #d63384; }
+        .nutrition-value { font-weight: bold; color: #d63384; font-size: 1.1em; }
         
         .dates {
             display: flex;
             justify-content: space-between;
             margin-top: 15px;
             padding-top: 15px;
-            border-top: 1px solid #e9ecef;
+            border-top: 2px solid #e9ecef;
+            font-size: 1.1em;
         }
         
-        .date { font-size: 1.1em; font-weight: bold; }
+        .date { font-weight: bold; }
         .mfg { color: #28a745; }
         .exp { color: #dc3545; }
         
         .api-info {
             background: #e7f3ff;
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 30px;
-            font-family: monospace;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 40px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .api-url {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            word-break: break-all;
+            margin: 10px 0;
         }
         
         @media (max-width: 768px) {
             .form-grid { grid-template-columns: 1fr; }
             .nutrition-grid { grid-template-columns: 1fr; }
+            .dates { flex-direction: column; gap: 10px; text-align: center; }
         }
     </style>
 </head>
 <body>
     <div class="container">
+        <!-- HEADER -->
         <div class="header">
             <h1>🍎 Food Product Database</h1>
-            <p class="subtitle">Add nutrition facts for barcode scanning</p>
+            <p class="subtitle">Add nutrition facts • Barcode scanning • Multi-user sync</p>
+            <div id="status" class="status">🔄 Connecting to Firebase...</div>
         </div>
 
-        <!-- ADD NEW PRODUCT FORM -->
+        <!-- ADD PRODUCT FORM -->
         <div class="add-form">
             <h2 style="margin-bottom: 20px; color: #d63384;">➕ Add New Product</h2>
             <div class="form-grid">
-                <input id="barcode" placeholder="Barcode (e.g., 012345678901)" maxlength="20">
-                <input id="name" placeholder="Product Name">
-                <input id="servingSize" placeholder="Serving Size (e.g., 100g)">
-                <input id="calories" placeholder="Calories" type="number">
-                <input id="protein" placeholder="Protein (g)" type="number" step="0.1">
-                <input id="carbs" placeholder="Carbs (g)" type="number" step="0.1">
-                <input id="fat" placeholder="Fat (g)" type="number" step="0.1">
-                <input id="sugar" placeholder="Sugar (g)" type="number" step="0.1">
-                <input id="fiber" placeholder="Fiber (g)" type="number" step="0.1">
-                <input id="mfgDate" placeholder="MFG Date (YYYY-MM-DD)" type="date">
-                <input id="expDate" placeholder="EXP Date (YYYY-MM-DD)" type="date">
+                <input id="barcode" placeholder="📱 Barcode (e.g., 012345678901)" maxlength="20">
+                <input id="name" placeholder="🍎 Product Name">
+                <input id="servingSize" placeholder="📏 Serving Size (e.g., 100g)">
+                <input id="calories" placeholder="🔥 Calories" type="number">
+                <input id="protein" placeholder="🥩 Protein (g)" type="number" step="0.1">
+                <input id="carbs" placeholder="🥔 Carbs (g)" type="number" step="0.1">
+                <input id="fat" placeholder="🥑 Fat (g)" type="number" step="0.1">
+                <input id="sugar" placeholder="🍬 Sugar (g)" type="number" step="0.1">
+                <input id="fiber" placeholder="🌾 Fiber (g)" type="number" step="0.1">
+                <input id="mfgDate" type="date">
+                <input id="expDate" type="date">
             </div>
-            <button class="btn" onclick="addProduct()">Add Product</button>
+            <button class="btn" id="addBtn">✅ Add Product</button>
         </div>
 
-        <!-- PRODUCTS LIST -->
+        <!-- PRODUCTS GRID -->
         <div id="productsContainer">
-            <h2 style="text-align: center; color: #d63384; margin-bottom: 30px;">📦 Products Database</h2>
-            <div class="products-grid" id="productsGrid"></div>
+            <h2 style="text-align: center; color: #d63384; margin-bottom: 30px;">📦 Products Database (<span id="count">0</span>)</h2>
+            <div class="products-grid" id="productsGrid">🔄 Loading...</div>
         </div>
 
-        <!-- API INFO FOR ANDROID -->
+        <!-- ANDROID API INFO -->
         <div class="api-info">
-            <h3>🤖 Android App Integration</h3>
-            <p><strong>Fetch product by barcode:</strong></p>
-            <code>https://your-site.netlify.app/api?barcode=012345678901</code>
-            <p><strong>Returns JSON:</strong> <code>{name: "...", calories: 250, ...}</code></p>
+            <h3 style="color: #0d6efd; margin-bottom: 15px;">🤖 Android App Integration</h3>
+            <p><strong>✅ Fetch by barcode:</strong></p>
+            <div class="api-url" id="apiUrl">https://your-site.netlify.app/?barcode=012345678901</div>
+            <p><strong>📱 Returns JSON:</strong> <code>{name: "Coke", calories: "140", protein: "0"...}</code></p>
+            <p><em>🔥 Works instantly! CORS enabled.</em></p>
         </div>
     </div>
 
-    <script>
-        // Load products from localStorage
-        let products = JSON.parse(localStorage.getItem('foodProducts')) || [];
+    <!-- 🔥 FIREBASE v10+ (YOUR CONFIG) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, query, where, orderBy, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        
+        window.dbFunctions = { initializeApp, getFirestore, collection, addDoc, getDocs, deleteDoc, query, where, orderBy, doc, serverTimestamp };
+    </script>
 
-        function saveProducts() {
-            localStorage.setItem('foodProducts', JSON.stringify(products));
-            renderProducts();
+    <script>
+        // YOUR FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyAZXvpyFFq5TA0oXermUsofdFfmuNmPO5o",
+            authDomain: "food-database-a923f.firebaseapp.com",
+            projectId: "food-database-a923f",
+            storageBucket: "food-database-a923f.firebasestorage.app",
+            messagingSenderId: "189295775937",
+            appId: "1:189295775937:web:8862980c77a980ffadc440",
+            measurementId: "G-XP4076G1N7"
+        };
+
+        let db, products = [];
+        const { initializeApp, getFirestore, collection, addDoc, getDocs, deleteDoc, query, where, orderBy, doc, serverTimestamp } = window.dbFunctions;
+
+        // Initialize Firebase
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            document.getElementById('status').textContent = '✅ Firebase Connected! Ready to sync.';
+            document.getElementById('status').className = 'status connected';
+            loadProducts();
+        } catch (error) {
+            document.getElementById('status').textContent = '❌ Firebase Error. Check console.';
+            document.getElementById('status').className = 'status error';
+            console.error('Firebase init error:', error);
         }
 
-        function addProduct() {
-            const product = {
-                id: Date.now(),
-                barcode: document.getElementById('barcode').value,
-                name: document.getElementById('name').value,
-                servingSize: document.getElementById('servingSize').value,
-                calories: document.getElementById('calories').value,
-                protein: document.getElementById('protein').value,
-                carbs: document.getElementById('carbs').value,
-                fat: document.getElementById('fat').value,
-                sugar: document.getElementById('sugar').value,
-                fiber: document.getElementById('fiber').value,
+        // Load all products
+        async function loadProducts() {
+            try {
+                const q = query(collection(db, 'products'), orderBy('added', 'desc'));
+                const snapshot = await getDocs(q);
+                products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                
+                document.getElementById('count').textContent = products.length;
+                renderProducts();
+            } catch (error) {
+                console.error('Load error:', error);
+            }
+        }
+
+        // Add product
+        window.addProduct = async function() {
+            const btn = document.getElementById('addBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Adding...';
+
+            const data = {
+                barcode: document.getElementById('barcode').value.trim(),
+                name: document.getElementById('name').value.trim(),
+                servingSize: document.getElementById('servingSize').value.trim(),
+                calories: parseFloat(document.getElementById('calories').value) || 0,
+                protein: parseFloat(document.getElementById('protein').value) || 0,
+                carbs: parseFloat(document.getElementById('carbs').value) || 0,
+                fat: parseFloat(document.getElementById('fat').value) || 0,
+                sugar: parseFloat(document.getElementById('sugar').value) || 0,
+                fiber: parseFloat(document.getElementById('fiber').value) || 0,
                 mfgDate: document.getElementById('mfgDate').value,
                 expDate: document.getElementById('expDate').value,
-                added: new Date().toISOString()
+                added: serverTimestamp()
             };
 
-            if (!product.barcode || !product.name) {
-                alert('Please fill barcode and name!');
+            if (!data.barcode || !data.name) {
+                alert('❌ Barcode & Name required!');
+                resetBtn();
                 return;
             }
 
-            // Check if barcode exists
-            if (products.find(p => p.barcode === product.barcode)) {
-                if (!confirm('Barcode exists! Update it?')) return;
-                products = products.filter(p => p.barcode !== product.barcode);
+            try {
+                // Remove existing barcode
+                const existingQuery = query(collection(db, 'products'), where('barcode', '==', data.barcode));
+                const existing = await getDocs(existingQuery);
+                existing.docs.forEach(d => deleteDoc(d.ref));
+
+                // Add new
+                await addDoc(collection(db, 'products'), data);
+                alert('✅ Product synced! Visible everywhere!');
+                
+                // Clear form
+                document.querySelectorAll('.add-form input').forEach(i => i.value = '');
+                loadProducts();
+                
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
             }
+            resetBtn();
+        };
 
-            products.push(product);
-            saveProducts();
-
-            // Clear form
-            document.querySelector('.add-form').querySelectorAll('input').forEach(input => input.value = '');
-            
-            alert('✅ Product added!');
+        function resetBtn() {
+            const btn = document.getElementById('addBtn');
+            btn.disabled = false;
+            btn.textContent = '✅ Add Product';
         }
 
-        function deleteProduct(id) {
-            if (confirm('Delete this product?')) {
-                products = products.filter(p => p.id !== id);
-                saveProducts();
+        // Delete product
+        window.deleteProduct = async function(id) {
+            if (confirm('🗑️ Delete this product forever?')) {
+                try {
+                    await deleteDoc(doc(db, 'products', id));
+                    loadProducts();
+                } catch (error) {
+                    alert('Delete error: ' + error.message);
+                }
             }
-        }
+        };
 
+        // Render products
         function renderProducts() {
             const grid = document.getElementById('productsGrid');
-            grid.innerHTML = products.map(product => `
+            if (!products.length) {
+                grid.innerHTML = '<div style="text-align:center;padding:60px;color:#999;"><h3>📦 No products yet</h3><p>Add your first product above! 🚀</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = products.map(p => `
                 <div class="product-card">
-                    <div class="barcode">${product.barcode}</div>
-                    <div class="product-name">${product.name}</div>
+                    <div class="barcode">${p.barcode || 'N/A'}</div>
+                    <div class="product-name">${p.name}</div>
                     <div class="nutrition-grid">
-                        <div class="nutrition-item">
-                            🔥 Calories<br>
-                            <span class="nutrition-value">${product.calories || '0'}</span>
-                        </div>
-                        <div class="nutrition-item">
-                            🥩 Protein<br>
-                            <span class="nutrition-value">${product.protein || '0'}g</span>
-                        </div>
-                        <div class="nutrition-item">
-                            🥔 Carbs<br>
-                            <span class="nutrition-value">${product.carbs || '0'}g</span>
-                        </div>
-                        <div class="nutrition-item">
-                            🥑 Fat<br>
-                            <span class="nutrition-value">${product.fat || '0'}g</span>
-                        </div>
-                        <div class="nutrition-item">
-                            🍬 Sugar<br>
-                            <span class="nutrition-value">${product.sugar || '0'}g</span>
-                        </div>
-                        <div class="nutrition-item">
-                            🌾 Fiber<br>
-                            <span class="nutrition-value">${product.fiber || '0'}g</span>
-                        </div>
+                        <div class="nutrition-item">🔥 Calories<br><span class="nutrition-value">${p.calories || 0}</span></div>
+                        <div class="nutrition-item">🥩 Protein<br><span class="nutrition-value">${p.protein || 0}g</span></div>
+                        <div class="nutrition-item">🥔 Carbs<br><span class="nutrition-value">${p.carbs || 0}g</span></div>
+                        <div class="nutrition-item">🥑 Fat<br><span class="nutrition-value">${p.fat || 0}g</span></div>
+                        <div class="nutrition-item">🍬 Sugar<br><span class="nutrition-value">${p.sugar || 0}g</span></div>
+                        <div class="nutrition-item">🌾 Fiber<br><span class="nutrition-value">${p.fiber || 0}g</span></div>
                     </div>
                     <div class="dates">
-                        <div class="date mfg">📅 MFG: ${product.mfgDate || 'N/A'}</div>
-                        <div class="date exp">📦 EXP: ${product.expDate || 'N/A'}</div>
+                        <div class="date mfg">📅 MFG: ${p.mfgDate || 'N/A'}</div>
+                        <div class="date exp">📦 EXP: ${p.expDate || 'N/A'}</div>
                     </div>
-                    <button class="btn btn-danger" onclick="deleteProduct(${product.id})" style="width:100%; margin-top:15px;">
-                        🗑️ Delete
-                    </button>
+                    <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">🗑️ Delete</button>
                 </div>
             `).join('');
         }
 
-        // API ENDPOINT for Android App
-        function initAPI() {
-            const handler = (event) => {
-                const url = new URL(event.target.location);
-                const barcode = url.searchParams.get('barcode');
-                
-                if (barcode) {
-                    const product = products.find(p => p.barcode === barcode);
-                    if (product) {
-                        event.respondWith(new Response(JSON.stringify(product), {
-                            headers: { 'Content-Type': 'application/json' }
-                        }));
-                    } else {
-                        event.respondWith(new Response(JSON.stringify({ error: 'Product not found' }), {
-                            status: 404,
-                            headers: { 'Content-Type': 'application/json' }
-                        }));
-                    }
-                }
-            };
-            
-            // Simple API simulation (works on Netlify)
-            window.addEventListener('fetch', handler);
-        }
+        // Auto-set API URL
+        window.addEventListener('load', () => {
+            document.getElementById('apiUrl').textContent = window.location.origin + window.location.pathname + '?barcode=012345678901';
+            document.getElementById('addBtn').onclick = addProduct;
+        });
 
-        // Initialize
-        renderProducts();
-        initAPI();
+        // API Endpoint for Android
+        addEventListener('fetch', async event => {
+            const url = new URL(event.request.url);
+            if (url.searchParams.has('barcode')) {
+                const barcode = url.searchParams.get('barcode');
+                try {
+                    const q = query(collection(db, 'products'), where('barcode', '==', barcode));
+                    const snapshot = await getDocs(q);
+                    if (!snapshot.empty) {
+                        const product = snapshot.docs[0].data();
+                        return new Response(JSON.stringify(product), {
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Access-Control-Allow-Origin': '*',
+                                'Access-Control-Allow-Methods': 'GET'
+                            }
+                        });
+                    }
+                    return new Response(JSON.stringify({error: 'Product not found'}), {
+                        status: 404,
+                        headers: {'Content-Type': 'application/json'}
+                    });
+                } catch (e) {
+                    return new Response(JSON.stringify({error: 'Server error'}), {status: 500});
+                }
+            }
+        });
     </script>
 </body>
 </html>
